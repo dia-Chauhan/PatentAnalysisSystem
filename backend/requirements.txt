@@ -1,0 +1,14 @@
+fastapi
+uvicorn
+pydantic
+joblib
+numpy
+pandas
+scikit-learn
+reportlab
+sqlalchemy
+passlib
+python-jose
+bcrypt
+requests
+python-dotenv

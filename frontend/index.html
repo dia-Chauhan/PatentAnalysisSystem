@@ -1,0 +1,975 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>PatentAI | Patent Analysis System</title>
+
+    <!-- Main CSS -->
+    <link
+        rel="stylesheet"
+        href="css/style.css">
+
+    <!-- PDF.js -->
+    <script
+        src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js">
+    </script>
+
+</head>
+
+
+<body>
+
+
+<!-- =========================================================
+     NAVIGATION
+========================================================= -->
+
+<header class="navbar">
+
+    <div class="logo">
+
+        <span class="logo-icon">⚖</span>
+
+        <span>
+            Patent<span class="logo-highlight">AI</span>
+        </span>
+
+    </div>
+
+
+    <nav class="nav-links">
+
+        <a href="#home">
+            Home
+        </a>
+
+        <a href="#analysis">
+            Analysis
+        </a>
+
+        <a href="#resultsSection" id="resultsNavLink" class="hidden">
+            Results
+        </a>
+
+        <a href="#about">
+            About
+        </a>
+
+    </nav>
+
+
+    <button
+        type="button"
+        class="nav-button"
+        onclick="scrollToAnalysis()">
+
+        Analyze Patent
+
+    </button>
+
+</header>
+
+
+
+<!-- =========================================================
+     HERO SECTION
+========================================================= -->
+
+<section
+    id="home"
+    class="hero">
+
+    <div class="hero-content">
+
+        <div class="badge">
+            AI-POWERED PATENT INTELLIGENCE
+        </div>
+
+
+        <h1>
+
+            Intelligent
+
+            <span>
+                Patent Analysis
+            </span>
+
+            System
+
+        </h1>
+
+
+        <p>
+
+            Analyze patent descriptions and documents using
+            Natural Language Processing to discover relevant
+            patents, understand existing work, and support
+            prior-art research.
+
+        </p>
+
+
+        <div class="hero-buttons">
+
+            <button
+                type="button"
+                class="primary-button"
+                onclick="scrollToAnalysis()">
+
+                Start Analysis
+
+                <span>→</span>
+
+            </button>
+
+
+            <button
+                type="button"
+                class="secondary-button"
+                onclick="showModelInfo()">
+
+                View Model
+
+            </button>
+
+        </div>
+
+    </div>
+
+
+
+    <!-- HERO VISUAL -->
+
+    <div class="hero-card">
+
+        <div class="card-header">
+
+            <span>
+                Patent NLP Engine
+            </span>
+
+
+            <span class="online-status">
+
+                <span class="status-dot"></span>
+
+                Online
+
+            </span>
+
+        </div>
+
+
+        <div class="document-preview">
+
+            <div class="document-icon">
+                📄
+            </div>
+
+
+            <h3>
+                Patent Document
+            </h3>
+
+
+            <p>
+                NLP Processing
+            </p>
+
+
+            <div class="processing-line">
+
+                <span></span>
+
+            </div>
+
+
+            <small>
+                TF-IDF • Cosine Similarity • Ranking
+            </small>
+
+        </div>
+
+
+        <div class="hero-stats">
+
+            <div>
+
+                <strong>NLP</strong>
+
+                <span>
+                    Processing
+                </span>
+
+            </div>
+
+
+            <div>
+
+                <strong>TF-IDF</strong>
+
+                <span>
+                    Features
+                </span>
+
+            </div>
+
+
+            <div>
+
+                <strong>Top-N</strong>
+
+                <span>
+                    Matching
+                </span>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+
+<!-- =========================================================
+     ANALYSIS SECTION
+========================================================= -->
+
+<section
+    id="analysis"
+    class="analysis-section">
+
+
+    <div class="section-heading">
+
+        <div class="badge">
+            PATENT INTELLIGENCE
+        </div>
+
+
+        <h2>
+            Analyze a Patent
+        </h2>
+
+
+        <p>
+
+            Enter an invention description or upload a
+            patent document. PatentAI extracts important
+            concepts and searches the patent database for
+            similar existing inventions.
+
+        </p>
+
+    </div>
+
+
+
+    <div class="analysis-container">
+
+
+        <!-- =================================================
+             INPUT CARD
+        ================================================== -->
+
+        <div class="input-card">
+
+
+            <div class="card-title-row">
+
+                <div>
+
+                    <h3>
+                        Patent Description
+                    </h3>
+
+                    <p>
+                        Enter the technical description
+                        of the invention.
+                    </p>
+
+                </div>
+
+
+                <span class="input-icon">
+                    ✎
+                </span>
+
+            </div>
+
+
+
+            <!-- TEXT INPUT -->
+
+            <textarea
+                id="patentText"
+                placeholder="Example: An artificial intelligence system for detecting crop diseases using image processing and machine learning techniques..."></textarea>
+
+
+
+            <!-- CHARACTER COUNT + TOP N -->
+
+            <div class="input-footer">
+
+                <span id="characterCount">
+                    0 characters
+                </span>
+
+
+                <div class="top-selection">
+
+                    <label for="topN">
+                        Results:
+                    </label>
+
+
+                    <select id="topN">
+
+                        <option value="3">
+                            Top 3
+                        </option>
+
+
+                        <option
+                            value="5"
+                            selected>
+
+                            Top 5
+
+                        </option>
+
+
+                        <option value="10">
+                            Top 10
+                        </option>
+
+                    </select>
+
+                </div>
+
+
+                <!-- COUNTRY / FILING JURISDICTION FILTER -->
+
+                <div class="top-selection" id="countrySelection">
+
+                    <label for="filingCountry">
+                        Filing Country:
+                    </label>
+
+                    <select
+                        id="filingCountry"
+                        onchange="renderFilingFlow()"
+                        title="Choose the country the client wants to file this patent in. Auto-detect will guess it from the description if you leave it as is.">
+
+                        <option value="GENERIC" selected>
+                            Auto-detect
+                        </option>
+
+                        <option value="IN">
+                            🇮🇳 India
+                        </option>
+
+                        <option value="US">
+                            🇺🇸 USA
+                        </option>
+
+                        <option value="GB">
+                            🇬🇧 UK
+                        </option>
+
+                    </select>
+
+                </div>
+
+            </div>
+
+
+
+            <!-- LIVE FILING PROCESS FLOW (updates instantly on country change) -->
+
+            <div id="filingFlowPreview" class="filing-flow-preview">
+                <!-- filled in by renderFilingFlow() in script.js -->
+            </div>
+
+
+
+            <!-- ANALYZE BUTTON -->
+
+            <button
+                type="button"
+                class="analyze-button"
+                id="analyzeBtn"
+                onclick="analyzePatent()">
+
+                <span id="buttonIcon">
+                    🔍
+                </span>
+
+
+                <span id="buttonText">
+                    Analyze Patent
+                </span>
+
+            </button>
+
+
+            <!-- AI RESEARCHER BUTTON -->
+
+            <button
+                type="button"
+                class="analyze-button research-button"
+                id="researchBtn"
+                onclick="researchIdea()">
+
+                <span id="researchButtonIcon">
+                    🌐
+                </span>
+
+
+                <span id="researchButtonText">
+                    Research Idea Online (Live)
+                </span>
+
+            </button>
+
+
+
+            <!-- FILE UPLOAD DIVIDER -->
+
+            <div class="upload-divider">
+
+                <span>
+                    OR
+                </span>
+
+            </div>
+
+
+
+            <!-- FILE UPLOAD -->
+
+            <label
+                class="upload-area"
+                for="fileInput">
+
+                <div class="upload-icon">
+                    📄
+                </div>
+
+
+                <strong>
+                    Upload Patent Document
+                </strong>
+
+
+                <p>
+                    Supported formats: PDF and TXT
+                </p>
+
+
+                <span class="browse-button">
+                    Choose File
+                </span>
+
+            </label>
+
+
+            <input
+                type="file"
+                id="fileInput"
+                accept=".pdf,.txt,application/pdf,text/plain"
+                hidden>
+
+
+
+            <!-- SELECTED FILE -->
+
+            <div
+                id="fileInfo"
+                class="file-info hidden">
+
+
+                <span class="file-icon">
+                    📄
+                </span>
+
+
+                <div class="file-details">
+
+                    <strong id="fileName"></strong>
+
+                    <small id="fileStatus"></small>
+
+                </div>
+
+
+                <button
+                    type="button"
+                    id="removeFile">
+
+                    ×
+
+                </button>
+
+            </div>
+
+
+
+            <!-- ERROR -->
+
+            <div
+                id="errorMessage"
+                class="error-message hidden">
+            </div>
+
+
+        </div>
+
+
+
+        <!-- =================================================
+             ANALYSIS PIPELINE
+        ================================================== -->
+
+        <div class="pipeline-card">
+
+
+            <h3>
+                Analysis Pipeline
+            </h3>
+
+
+            <p class="pipeline-description">
+
+                How the NLP system analyzes and ranks
+                existing patents.
+
+            </p>
+
+
+            <div class="pipeline">
+
+
+                <div class="pipeline-item">
+
+                    <div class="pipeline-number">
+                        01
+                    </div>
+
+
+                    <div>
+
+                        <h4>
+                            Text Processing
+                        </h4>
+
+                        <p>
+                            Clean and normalize the
+                            submitted patent text.
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+                <div class="pipeline-line"></div>
+
+
+                <div class="pipeline-item">
+
+                    <div class="pipeline-number">
+                        02
+                    </div>
+
+
+                    <div>
+
+                        <h4>
+                            Patent Understanding
+                        </h4>
+
+                        <p>
+                            Extract keywords, technologies,
+                            domains and technical concepts.
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+                <div class="pipeline-line"></div>
+
+
+                <div class="pipeline-item">
+
+                    <div class="pipeline-number">
+                        03
+                    </div>
+
+
+                    <div>
+
+                        <h4>
+                            TF-IDF Vectorization
+                        </h4>
+
+                        <p>
+                            Convert patent text into
+                            numerical feature vectors.
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+                <div class="pipeline-line"></div>
+
+
+                <div class="pipeline-item">
+
+                    <div class="pipeline-number">
+                        04
+                    </div>
+
+
+                    <div>
+
+                        <h4>
+                            Similarity Analysis
+                        </h4>
+
+                        <p>
+                            Calculate cosine similarity
+                            between the input and patents.
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+                <div class="pipeline-line"></div>
+
+
+                <div class="pipeline-item">
+
+                    <div class="pipeline-number">
+                        05
+                    </div>
+
+
+                    <div>
+
+                        <h4>
+                            Patent Ranking
+                        </h4>
+
+                        <p>
+                            Rank patents using similarity
+                            and additional relevance signals.
+                        </p>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+
+<!-- =========================================================
+     LOADING OVERLAY
+========================================================= -->
+
+<div
+    id="loading"
+    class="loading-overlay hidden">
+
+    <div class="loader"></div>
+
+
+    <h3>
+        Analyzing Patent...
+    </h3>
+
+
+    <p>
+        Extracting concepts and searching the patent database.
+    </p>
+
+</div>
+
+
+
+<!-- =========================================================
+     RESULTS SECTION
+========================================================= -->
+
+<section
+    id="resultsSection"
+    class="results-section">
+
+
+    <div class="section-heading">
+
+        <div class="badge">
+            ANALYSIS RESULTS
+        </div>
+
+
+        <h2>
+            Patent Analysis Report
+        </h2>
+
+
+        <p id="resultQuery">
+            Your invention has been analyzed against
+            the patent database.
+        </p>
+
+    </div>
+
+
+
+    <!-- PDF REPORT BUTTON -->
+
+    <div
+        id="reportAction"
+        class="report-action hidden">
+
+        <button
+            type="button"
+            class="generate-report-button"
+            onclick="generatePDFReport()">
+
+            📄 Generate PDF Report
+
+        </button>
+
+
+        <button
+            type="button"
+            class="generate-report-button research-button hidden"
+            id="researchReportButton"
+            onclick="generateResearchPDFReport()">
+
+            📄🌐 Download Full Research PDF
+
+        </button>
+
+    </div>
+
+
+
+    <!-- DYNAMIC RESULTS -->
+
+    <div
+        id="resultsContainer"
+        class="results-container">
+
+    </div>
+
+
+    <!-- LIVE RESEARCH RESULTS (populated by researchIdea()) -->
+
+    <div
+        id="liveResearchPanel"
+        class="live-research-panel hidden">
+    </div>
+
+
+</section>
+
+
+
+<!-- =========================================================
+     ABOUT SECTION
+========================================================= -->
+
+<section
+    id="about"
+    class="about-section">
+
+    <div class="about-container">
+
+
+        <div class="about-text">
+
+
+            <div class="badge">
+                ABOUT THE SYSTEM
+            </div>
+
+
+            <h2>
+                AI-Based Patent Intelligence
+            </h2>
+
+
+            <p>
+
+                PatentAI uses Natural Language Processing
+                techniques to analyze invention descriptions
+                and identify similar existing patents.
+
+            </p>
+
+
+            <p>
+
+                The system combines TF-IDF vectorization,
+                cosine similarity and multi-signal ranking
+                to support patent and prior-art research.
+
+            </p>
+
+
+        </div>
+
+
+
+        <div class="technology-grid">
+
+
+            <div class="technology-card">
+
+                <div class="technology-icon">
+                    🐍
+                </div>
+
+
+                <h3>
+                    Python
+                </h3>
+
+
+                <p>
+                    Backend & NLP Processing
+                </p>
+
+            </div>
+
+
+
+            <div class="technology-card">
+
+                <div class="technology-icon">
+                    ⚡
+                </div>
+
+
+                <h3>
+                    FastAPI
+                </h3>
+
+
+                <p>
+                    REST API Backend
+                </p>
+
+            </div>
+
+
+
+            <div class="technology-card">
+
+                <div class="technology-icon">
+                    🧠
+                </div>
+
+
+                <h3>
+                    NLP
+                </h3>
+
+
+                <p>
+                    Patent Understanding
+                </p>
+
+            </div>
+
+
+
+            <div class="technology-card">
+
+                <div class="technology-icon">
+                    📊
+                </div>
+
+
+                <h3>
+                    TF-IDF
+                </h3>
+
+
+                <p>
+                    Feature Extraction
+                </p>
+
+            </div>
+
+
+        </div>
+
+    </div>
+
+</section>
+
+
+
+<!-- =========================================================
+     FOOTER
+========================================================= -->
+
+<footer class="footer">
+
+    <div>
+
+        <strong>
+            PatentAI
+        </strong>
+
+
+        <span>
+            Patent Analysis System
+        </span>
+
+    </div>
+
+
+    <div>
+        NLP • Machine Learning • FastAPI
+    </div>
+
+</footer>
+
+
+
+<!-- =========================================================
+     JAVASCRIPT
+========================================================= -->
+
+<script src="js/script.js"></script>
+
+
+</body>
+
+</html>
